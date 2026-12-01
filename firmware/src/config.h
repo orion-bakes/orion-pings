@@ -41,6 +41,22 @@
 // ========== 网页控制端 ==========
 #define CYBER_WEB_PORT            80
 
+// ========== Phase 2：配色 / 动画 / 交互 ==========
+#define CYBER_PALETTE_FADE_MS     900     // 配色切换渐变时长
+#define CYBER_FISH_COUNT          7       // 鱼的数量
+#define CYBER_FISH_SCARE_MS       1500    // 短按：受惊四散持续
+#define CYBER_FISH_GATHER_MS      3000    // 短按：好奇聚拢持续
+#define CYBER_GESTURE_SHORT_MS    300     // 手势：短按时长上限
+#define CYBER_GESTURE_DOUBLE_MS   400     // 手势：双击两次按压最大间隔
+#define CYBER_GESTURE_LONG_MS     1000    // 手势：长按判定阈值
+#define CYBER_TOUCH_DELTA_MIN     8       // 触摸判定最小偏差（实物不灵敏就调小）
+#define CYBER_FIREWORK_PARTICLES  50      // 单朵烟花粒子数
+#define CYBER_BUBBLE_STREAM_MS    3000    // 长按：冒泡持续时长
+#define CYBER_BUBBLE_SPAWN_MS     150     // 冒泡间隔
+#define CYBER_LIGHT_SAMPLE_MS     500     // 光敏采样节拍
+#define CYBER_DIM_STEP_MS         50      // 背光平滑斜坡步进周期
+#define CYBER_DIM_STEP_SIZE       5       // 每步亮度变化量
+
 // ========== Wi-Fi 凭据（不入库！）==========
 // 正式值放 config_secret.h（已被 .gitignore 忽略）；
 // 该文件不存在时自动退回 example 模板，保证工程总能编译。
