@@ -7,7 +7,7 @@
 - [x] P1-1 建立仓库骨架：`firmware/`、`hardware/`、`docs/` 目录 + `MIT LICENSE` 文件 + `.gitignore`
 - [x] P1-2 `README.md` 骨架：项目一句话简介 + 顶部致谢 gmchennn-sys/pocket-reef（中英双语框架占位）
 - [x] P1-3 固件开发环境搭建：VS Code + PlatformIO 的 ESP32-S3 N16R8 工程模板，空工程编译通过，并定稿图形库选型
-- [ ] P1-4 引脚与参数集中定义：`firmware/src/config.h`（屏幕 SPI / TOUCH1 / LIGHT_ADC / 阈值参数），同步输出 `docs/pinout.md` 初版
+- [x] P1-4 引脚与参数集中定义：`firmware/src/config.h`（屏幕 SPI / TOUCH1 / LIGHT_ADC / 阈值参数），同步输出 `docs/pinout.md` 初版
 - [ ] P1-5 ST7789 屏幕点亮：SPI 初始化 + 清屏 + 显示测试图案（色条与文字）
 - [ ] P1-6 动画主循环骨架：固定帧率刷新 + 移动色块动画，验证帧缓冲无撕裂
 - [ ] P1-7 触摸原始读数验证：串口打印 GPIO1（TOUCH1）读数，触碰焊盘（可先飞线铜箔代替）读数明显变化
