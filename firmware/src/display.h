@@ -41,6 +41,12 @@ public:
 
 extern LGFX_ST7789 lcd;            // 全局屏幕对象（定义在 display.cpp）
 
+// —— Phase 2 新增（P2-1）：整帧画布，所有场景先画进画布再一口气推屏 ——
+extern lgfx::LGFX_Sprite canvas;   // 240×240 RGB565 画布（存 PSRAM）
+bool initCanvas(void);             // 创建画布（成功返回 true）
+void canvasPush(void);             // 画布推屏（每帧末尾调用一次）
+void drawBackground(void);         // 用当前色调画垂直渐变水体背景
+
 bool initDisplay(void);            // 初始化屏幕
 void initBacklight(void);          // 背光 PWM 初始化（日间亮度）
 void setBacklight(uint8_t duty);   // 设置背光 0~255（深海模式调暗用）
