@@ -1,0 +1,17 @@
+# ===== PlatformIO 编译产物（一次性文件，不入库）=====
+.pio/
+
+# ===== 本地密钥文件（含 Wi-Fi 密码，绝不入库！）=====
+firmware/src/config_secret.h
+
+# ===== 编辑器本地配置 =====
+.vscode/
+
+# ===== 操作系统垃圾文件 =====
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ===== 临时文件 =====
+tmp/
+*.log
