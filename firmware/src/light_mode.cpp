@@ -8,6 +8,7 @@
 #include "sensors.h"
 #include "palettes.h"
 #include "jellyfish.h"
+#include "clock_sync.h"
 
 static ReefLightMode s_mode = LIGHT_DAY;
 static uint8_t  s_duty = CYBER_BACKLIGHT_DAY;    // 当前背光
@@ -16,6 +17,10 @@ static uint32_t s_belowMs = 0, s_aboveMs = 0;    // 连续低于/高于阈值的
 static uint32_t s_lastSampleMs = 0, s_lastStepMs = 0;
 static uint8_t  s_savedTone = 0;                 // 入深海前记住白天用的色调
 static bool     s_savedToneValid = false;
+static bool     s_sleepEn = false;               // P25-11 就寝熄屏开关
+static uint16_t s_slpStart = 23 * 60;            // 就寝开始（分钟）
+static uint16_t s_slpEnd = 7 * 60;               // 起床（分钟）
+static bool     s_sleeping = false;              // 当前是否熄屏中
 
 // 前置声明（函数体在文件后面）
 static void enterNight(void);
@@ -49,6 +54,31 @@ static void enterDay(void) {
 
 void lightModeTick(void) {
   uint32_t now = millis();
+
+  // 0) 就寝熄屏（P25-11 / F19）：窗口内只走"心跳呼吸灯"，其余逻辑全部跳过
+  if (s_sleepEn && clockIsValid()) {
+    uint16_t m = clockMinutesOfDay();
+    bool inWin = (s_slpStart <= s_slpEnd)
+                 ? (m >= s_slpStart && m < s_slpEnd)
+                 : (m >= s_slpStart || m < s_slpEnd);      // 支持跨午夜
+    s_sleeping = inWin;
+    if (inWin) {
+      // 心跳：4 秒一次"扑通-扑通"，黑暗中 4 像素小亮点明灭
+      uint32_t t = millis() % CYBER_HEARTBEAT_PERIOD_MS;
+      uint8_t hb = 0;
+      if (t < 150)      hb = 14;
+      else if (t < 300) hb = 5;
+      else if (t < 450) hb = 11;
+      else if (t < 600) hb = 4;
+      s_duty = hb;
+      s_target = hb;
+      setBacklight(s_duty);
+      return;
+    }
+  } else {
+    s_sleeping = false;
+  }
+
   // 1) 按节拍采样 + 施密特迟滞判断 + 5 秒防抖
   if (now - s_lastSampleMs >= CYBER_LIGHT_SAMPLE_MS) {
     s_lastSampleMs = now;
@@ -89,3 +119,11 @@ uint8_t lightModeDuty(void) { return s_duty; }
 void lightModeSetBrightness(uint8_t duty) {
   s_target = duty;    // 手动设定目标（下次模式切换时会被模式值接管）
 }
+
+void lightModeConfigureSleep(bool en, uint16_t startMin, uint16_t endMin) {
+  s_sleepEn = en;
+  s_slpStart = startMin;
+  s_slpEnd = endMin;
+}
+
+bool lightModeSleeping(void) { return s_sleeping; }

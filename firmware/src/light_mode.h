@@ -15,3 +15,5 @@ void lightModeTick(void);              // 主循环调用：采样/迟滞/防抖
 ReefLightMode lightModeCurrent(void);
 uint8_t lightModeDuty(void);           // 当前背光值（网页状态用）
 void lightModeSetBrightness(uint8_t duty);  // 网页手动调亮度（模式切换前有效）
+void lightModeConfigureSleep(bool en, uint16_t startMin, uint16_t endMin); // P25-11 就寝熄屏
+bool lightModeSleeping(void);          // 熄屏中？（网页状态/其他模块避让用）
