@@ -117,3 +117,11 @@ void fishTick(void) {
 }
 
 bool fishIsBusy(void) { return s_mood != FISH_CALM; }
+
+bool fishNear(int16_t x, int16_t y, uint16_t r) {
+  for (auto &f : s_fish) {
+    float dx = f.x - x, dy = f.y - y;
+    if (dx * dx + dy * dy < (float)r * r) return true;
+  }
+  return false;
+}

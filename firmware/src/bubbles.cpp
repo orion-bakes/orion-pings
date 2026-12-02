@@ -41,6 +41,10 @@ void bubblesAmbientSpawn(void) {
   spawn(random(10, CYBER_TFT_WIDTH - 10));
 }
 
+void bubblesSpawnAt(int16_t x) {
+  spawn((float)x);
+}
+
 void bubblesTick(void) {
   uint32_t now = millis();
   // 彩蛋气泡流：持续期间按节拍生成
