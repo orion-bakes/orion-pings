@@ -10,8 +10,15 @@
 #include "sensors.h"
 
 static uint16_t s_base = 0;             // 动态基线
+static uint16_t s_delta = CYBER_TOUCH_DELTA_MIN;  // 按下判定阈值（P25-6 可校准）
 static uint32_t s_lastCalMs = 0;        // 上次校准时刻
 static uint32_t s_lastPressMs = 0;      // 最近一次检测到按下的时刻
+static bool     s_calibActive = false;  // P25-6 校准进行中
+static uint32_t s_calibUntil = 0;
+static uint8_t  s_calibPresses = 0;
+static uint32_t s_calibSum = 0;
+static bool     s_calibWasP = false;
+static uint16_t s_calibPeak = 0;
 
 void touchBaseInit(void) {
   // 开机连采 16 次取平均，作为初始基线
@@ -22,9 +29,38 @@ void touchBaseInit(void) {
   }
   s_base = sum / 16;
   s_lastCalMs = millis();
+  s_delta = CYBER_TOUCH_DELTA_MIN;
+}
+
+// P25-6 校准状态机：捕获 3 次按压的偏离峰值，取均值一半作新阈值
+static void calibTick(void) {
+  if (!s_calibActive) return;
+  uint16_t raw = readTouchRaw();
+  uint16_t d = (raw > s_base) ? (raw - s_base) : (s_base - raw);
+  if (d > CYBER_TOUCH_DELTA_MIN) {          // 用出厂最小阈值抓按压
+    if (!s_calibWasP) s_calibPeak = 0;
+    if (d > s_calibPeak) s_calibPeak = d;
+    s_calibWasP = true;
+  } else if (s_calibWasP) {                 // 一次按压结束，记录峰值
+    s_calibSum += s_calibPeak;
+    s_calibPresses++;
+    s_calibWasP = false;
+    if (s_calibPresses >= 3) {
+      uint16_t v = s_calibSum / 3 / 2;      // 峰值一半 = 灵敏与防误触的折中
+      if (v < 6) v = 6;
+      if (v > 120) v = 120;
+      s_delta = v;
+      s_calibActive = false;
+      Serial.printf("[CAL ] new touch delta = %u\n", s_delta);
+    }
+  }
+  if (s_calibPresses < 3 && millis() > s_calibUntil) {
+    s_calibActive = false;                  // 超时放弃，保留旧阈值
+  }
 }
 
 void touchBaseTick(void) {
+  calibTick();
   if (touchIsActive()) {
     s_lastPressMs = millis();           // 记录"刚刚有人摸"
   }
@@ -40,10 +76,29 @@ void touchBaseTick(void) {
 bool touchIsActive(void) {
   uint16_t raw = readTouchRaw();
   uint16_t d = (raw > s_base) ? (raw - s_base) : (s_base - raw);
-  return d > CYBER_TOUCH_DELTA_MIN;
+  return d > s_delta;
 }
 
 uint16_t touchBaseValue(void) { return s_base; }
+
+// ==================== P25-6：触摸校准向导接口 ====================
+void touchSetDelta(uint16_t d) {
+  if (d >= 4 && d <= 200) s_delta = d;
+}
+
+void touchCalibStart(void) {
+  s_calibActive = true;
+  s_calibPresses = 0;
+  s_calibSum = 0;
+  s_calibWasP = false;
+  s_calibPeak = 0;
+  s_calibUntil = millis() + CYBER_CALIB_WINDOW_MS;
+  Serial.println("[CAL ] calibration started (touch 3 times)");
+}
+
+bool touchCalibRunning(void) { return s_calibActive; }
+
+uint16_t touchDeltaValue(void) { return s_delta; }
 
 // ==================== P2-4：三段式手势状态机 ====================
 // 判定规则：

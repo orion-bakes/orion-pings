@@ -21,3 +21,9 @@ enum GestureEvent : uint8_t {
 void gesturesInit(void);            // 初始化（内部调用 touchBaseInit）
 void gesturesTick(void);            // 每帧调用（内部调用 touchBaseTick）
 GestureEvent gesturesPoll(void);    // 取走一个事件（GESTURE_NONE = 无）
+
+// —— P25-6：触摸校准向导（网页 3 步实测阈值，写 NVS 由 web 层负责）——
+void     touchSetDelta(uint16_t d);   // 恢复已保存的阈值（开机时调用）
+void     touchCalibStart(void);       // 触发校准：12 秒内摸 3 次
+bool     touchCalibRunning(void);     // 校准进行中？
+uint16_t touchDeltaValue(void);       // 当前生效阈值
