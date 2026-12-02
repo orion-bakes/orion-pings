@@ -57,6 +57,16 @@
 #define CYBER_DIM_STEP_MS         50      // 背光平滑斜坡步进周期
 #define CYBER_DIM_STEP_SIZE       5       // 每步亮度变化量
 
+// ========== Phase 2.5：增强功能参数 ==========
+#define CYBER_NET_STA_TIMEOUT_MS  15000     // STA 连家里路由器的超时
+#define CYBER_WDT_TIMEOUT_MS      10000     // 看门狗超时（主循环卡死 10 秒自动重启）
+#define CYBER_WEATHER_REFRESH_MS  1800000UL // 天气刷新间隔（30 分钟）
+#define CYBER_CALIB_WINDOW_MS     12000     // 触摸校准窗口
+#define CYBER_MORSE_ON_OFFSET     14        // 摩斯"亮"时背光增量
+#define CYBER_MORSE_OFF_OFFSET    5         // 摩斯"暗"时背光减量
+#define CYBER_MORSE_MIN_DUTY      80        // 背光低于此值不玩摩斯（看不见）
+#define CYBER_HEARTBEAT_PERIOD_MS 4000      // 就寝心跳呼吸周期
+
 // ========== Wi-Fi 凭据（不入库！）==========
 // 正式值放 config_secret.h（已被 .gitignore 忽略）；
 // 该文件不存在时自动退回 example 模板，保证工程总能编译。
